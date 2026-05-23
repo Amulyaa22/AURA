@@ -45,7 +45,7 @@ const AnimatedBackground = () => {
     >
 
       {/* ── Blob 1: top-left — cyan, parallax + fluid morph ── */}
-      <motion.div style={{ position: 'absolute', x: b1x, y: b1y, top: '-20%', left: '-15%', width: '55vw', height: '55vw' }}>
+      <motion.div style={{ position: 'absolute', x: b1x, y: b1y, top: '-20%', left: '-15%', width: '55vw', height: '55vw', willChange: 'transform' }}>
         <motion.div
           animate={{
             x: [0, 180, -120, 80, 0],
@@ -63,12 +63,13 @@ const AnimatedBackground = () => {
             width: '100%', height: '100%',
             background: 'radial-gradient(circle at 40% 40%, rgba(6,182,212,0.80) 0%, rgba(8,145,178,0.48) 40%, rgba(14,116,144,0.15) 70%, transparent 85%)',
             filter: 'blur(72px)',
+            willChange: 'transform, border-radius',
           }}
         />
       </motion.div>
 
       {/* ── Blob 2: bottom-right — deep blue, parallax + fluid morph ── */}
-      <motion.div style={{ position: 'absolute', x: b2x, y: b2y, bottom: '-22%', right: '-18%', width: '62vw', height: '62vw' }}>
+      <motion.div style={{ position: 'absolute', x: b2x, y: b2y, bottom: '-22%', right: '-18%', width: '62vw', height: '62vw', willChange: 'transform' }}>
         <motion.div
           animate={{
             x: [0, -200, 130, -70, 0],
@@ -86,12 +87,13 @@ const AnimatedBackground = () => {
             width: '100%', height: '100%',
             background: 'radial-gradient(circle at 55% 50%, rgba(37,99,235,0.75) 0%, rgba(29,78,216,0.42) 38%, rgba(30,58,138,0.12) 68%, transparent 85%)',
             filter: 'blur(82px)',
+            willChange: 'transform, border-radius',
           }}
         />
       </motion.div>
 
       {/* ── Blob 3: center — teal-cyan, parallax + fluid morph ── */}
-      <motion.div style={{ position: 'absolute', x: b3x, y: b3y, top: '15%', left: '35%', width: '44vw', height: '44vw' }}>
+      <motion.div style={{ position: 'absolute', x: b3x, y: b3y, top: '15%', left: '35%', width: '44vw', height: '44vw', willChange: 'transform' }}>
         <motion.div
           animate={{
             x: [0, 140, -100, 50, 0],
@@ -109,12 +111,13 @@ const AnimatedBackground = () => {
             width: '100%', height: '100%',
             background: 'radial-gradient(circle at center, rgba(34,211,238,0.60) 0%, rgba(6,182,212,0.30) 42%, transparent 72%)',
             filter: 'blur(68px)',
+            willChange: 'transform, border-radius',
           }}
         />
       </motion.div>
 
       {/* ── Blob 4: top-right — sky blue, parallax + fluid morph ── */}
-      <motion.div style={{ position: 'absolute', x: b4x, y: b4y, top: '-5%', right: '5%', width: '38vw', height: '38vw' }}>
+      <motion.div style={{ position: 'absolute', x: b4x, y: b4y, top: '-5%', right: '5%', width: '38vw', height: '38vw', willChange: 'transform' }}>
         <motion.div
           animate={{
             x: [0, -110, 70, -40, 0],
@@ -132,18 +135,19 @@ const AnimatedBackground = () => {
             width: '100%', height: '100%',
             background: 'radial-gradient(circle at 45% 40%, rgba(56,189,248,0.55) 0%, rgba(14,165,233,0.28) 45%, transparent 72%)',
             filter: 'blur(62px)',
+            willChange: 'transform, border-radius',
           }}
         />
       </motion.div>
 
-      {/* ── Matte frosted glass overlay — heavier blur, darker ── */}
+      {/* ── Matte frosted glass overlay — optimized with smaller blur ── */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          backdropFilter: 'blur(48px) saturate(1.2) brightness(0.85)',
-          WebkitBackdropFilter: 'blur(48px) saturate(1.2) brightness(0.85)',
-          background: 'rgba(0, 0, 0, 0.40)',
+          backdropFilter: 'blur(10px) saturate(1.2) brightness(0.85)',
+          WebkitBackdropFilter: 'blur(10px) saturate(1.2) brightness(0.85)',
+          background: 'rgba(0, 0, 0, 0.55)',
         }}
       />
 
@@ -157,20 +161,23 @@ const AnimatedBackground = () => {
         }}
       />
 
-      {/* ── Soft ambient glow that follows mouse ── */}
+      {/* ── Soft ambient glow that follows mouse — hardware accelerated ── */}
       <motion.div
         style={{
           position: 'absolute',
           width: '18vw',
           height: '18vw',
           borderRadius: '50%',
-          left: reticleX,
-          top: reticleY,
-          x: '-50%',
-          y: '-50%',
+          left: 0,
+          top: 0,
+          x: reticleX,
+          y: reticleY,
+          translateX: '-50%',
+          translateY: '-50%',
           background: 'radial-gradient(circle at center, rgba(34,211,238,0.18) 0%, rgba(6,182,212,0.08) 55%, transparent 80%)',
           filter: 'blur(28px)',
           pointerEvents: 'none',
+          willChange: 'transform',
         }}
       />
 

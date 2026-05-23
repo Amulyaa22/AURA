@@ -8,8 +8,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const supabaseUrl = 'https://gkugyghzjnhaapycdgho.supabase.co';
-const supabaseKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_mGBTm5SVxHCoDhUOTG87Vg_jOx5xh_X';
+const supabaseUrl = 'https://qvruymusfoflxqkztvis.supabase.co';
+const supabaseKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable__MSBao88cf8uVZCrW2eIRA_QXOBhWtA';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 // POST /api/auth/register
@@ -111,10 +111,12 @@ app.post('/api/users/backup', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3001;
-if (process.env.NODE_ENV !== 'production') {
-  app.listen(PORT, () => {
-    console.log(`🚀 Backend API running on http://localhost:${PORT}`);
-  });
-}
+app.listen(PORT, () => {
+  console.log(`🚀 Backend API running on http://localhost:${PORT}`);
+});
+
+setInterval(() => {
+  // Keep alive
+}, 10000);
 
 export default app;

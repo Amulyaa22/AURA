@@ -166,7 +166,7 @@ const AuthScreen = ({ onLogin }) => {
         className="absolute top-10 left-10 md:left-20 flex gap-4 items-center z-20"
       >
         <ShieldCheck size={18} className="text-cyan-400" />
-        <span className="text-[10px] font-mono tracking-[0.4em] uppercase text-cyan-50">
+        <span className="text-xs font-mono tracking-[0.4em] uppercase text-cyan-100">
           AURA Node // v2.0
         </span>
       </motion.div>
@@ -200,7 +200,7 @@ const AuthScreen = ({ onLogin }) => {
           
           {/* THE CORE (Center) */}
           <motion.div 
-            style={{ x: coreX, y: coreY }}
+            style={{ x: coreX, y: coreY, willChange: 'transform, opacity, filter' }}
             animate={{ 
               filter: isLoginOpen ? 'blur(10px)' : 'blur(0px)',
               opacity: isLoginOpen ? 0 : 1,
@@ -216,7 +216,7 @@ const AuthScreen = ({ onLogin }) => {
                   className="flex items-center gap-3 mb-4"
                 >
                   <div className="h-[1px] w-12 bg-gradient-to-r from-transparent to-white/30" />
-                  <span className="text-[10px] sm:text-xs font-mono tracking-[0.6em] text-white/50 uppercase">Cognitive Node</span>
+                  <span className="text-xs font-mono tracking-[0.6em] text-white/70 uppercase">Cognitive Node</span>
                   <div className="h-[1px] w-12 bg-gradient-to-l from-transparent to-white/30" />
                 </motion.div>
                 
@@ -242,7 +242,7 @@ const AuthScreen = ({ onLogin }) => {
 
           {/* SATELLITE 1: Adaptive AI (Top Left) */}
           <motion.div 
-            style={{ x: sat1X, y: sat1Y }}
+            style={{ x: sat1X, y: sat1Y, willChange: 'transform, opacity, filter' }}
             animate={{ 
               opacity: isLoginOpen ? 0 : 1, 
               filter: isLoginOpen ? 'blur(10px)' : 'blur(0px)'
@@ -256,16 +256,16 @@ const AuthScreen = ({ onLogin }) => {
                   <div className="w-10 h-10 rounded-full border border-cyan-500/20 bg-black flex items-center justify-center mb-4 group-hover:bg-cyan-500/10 transition-colors duration-500 shadow-inner">
                     <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_15px_#22d3ee]" />
                   </div>
-                  <p className="text-[9px] font-mono tracking-[0.3em] text-cyan-300/70 uppercase mb-2">Phase_01</p>
+                  <p className="text-[11px] font-mono tracking-[0.3em] text-cyan-300/80 uppercase mb-2">Phase_01</p>
                   <h3 className="text-xl font-display font-bold text-white mb-2 group-hover:text-cyan-100 transition-colors">Cognitive <br/> Adaptive AI</h3>
-                  <p className="text-[11px] font-light text-white/40 leading-relaxed group-hover:text-white/70 transition-colors duration-500">Algorithms dynamically recalibrate difficulty vectors based on real-time neural feedback.</p>
+                  <p className="text-[11px] font-light text-white/50 leading-relaxed group-hover:text-white/80 transition-colors duration-500">Algorithms dynamically recalibrate difficulty vectors based on real-time neural feedback.</p>
                </div>
             </div>
           </motion.div>
 
           {/* SATELLITE 2: Vector Path (Bottom Right) */}
           <motion.div 
-            style={{ x: sat2X, y: sat2Y }}
+            style={{ x: sat2X, y: sat2Y, willChange: 'transform, opacity, filter' }}
             animate={{ 
               opacity: isLoginOpen ? 0 : 1, 
               filter: isLoginOpen ? 'blur(10px)' : 'blur(0px)'
@@ -279,16 +279,16 @@ const AuthScreen = ({ onLogin }) => {
                   <div className="w-10 h-10 rounded-full border border-indigo-500/20 bg-black flex items-center justify-center mb-4 group-hover:bg-indigo-500/10 transition-colors duration-500 shadow-inner">
                     <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_15px_#818cf8]" />
                   </div>
-                  <p className="text-[9px] font-mono tracking-[0.3em] text-indigo-300/70 uppercase mb-2">Vector_03</p>
+                  <p className="text-[11px] font-mono tracking-[0.3em] text-indigo-300/80 uppercase mb-2">Vector_03</p>
                   <h3 className="text-xl font-display font-bold text-white mb-2 group-hover:text-indigo-100 transition-colors">Path <br/> Synthesis</h3>
-                  <p className="text-[11px] font-light text-white/40 leading-relaxed group-hover:text-white/70 transition-colors duration-500">Hyper-optimized continuous learning roadmaps mathematically engineered for velocity.</p>
+                  <p className="text-[11px] font-light text-white/50 leading-relaxed group-hover:text-white/80 transition-colors duration-500">Hyper-optimized continuous learning roadmaps mathematically engineered for velocity.</p>
                </div>
             </div>
           </motion.div>
 
           {/* SATELLITE 3: Deep Mapping (Center Left/Bottom Left focus) */}
           <motion.div 
-            style={{ x: sat3X, y: sat3Y }}
+            style={{ x: sat3X, y: sat3Y, willChange: 'transform, opacity, filter' }}
             animate={{ 
               opacity: isLoginOpen ? 0 : 1, 
               filter: isLoginOpen ? 'blur(10px)' : 'blur(0px)'
@@ -305,7 +305,7 @@ const AuthScreen = ({ onLogin }) => {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-white group-hover:text-blue-200 transition-colors">Deep Mapping</h3>
-                    <p className="text-[8px] font-mono text-white/40 uppercase tracking-widest mt-1">Core // 02</p>
+                    <p className="text-[11px] font-mono text-white/50 uppercase tracking-widest mt-1">Core // 02</p>
                   </div>
                </div>
             </div>
@@ -430,7 +430,7 @@ const AuthScreen = ({ onLogin }) => {
                       <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.2)] group-hover:shadow-[0_0_40px_rgba(34,211,238,0.5)] group-hover:text-cyan-600 group-hover:bg-cyan-50 transition-all duration-300">
                         <ArrowRight size={28} className="group-hover:translate-x-1 transition-transform duration-300" />
                       </div>
-                      <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-white/50 group-hover:text-cyan-300 transition-colors duration-300 absolute -bottom-8 whitespace-nowrap">
+                      <span className="text-xs font-bold tracking-[0.3em] uppercase text-white/70 group-hover:text-cyan-300 transition-colors duration-300 absolute -bottom-8 whitespace-nowrap">
                         {isSignUp ? 'Create' : 'Execute'}
                       </span>
                     </motion.button>
@@ -440,7 +440,7 @@ const AuthScreen = ({ onLogin }) => {
 
               {/* Switch Mode Toggle */}
               <div className="mt-20 text-center relative z-10 w-full">
-                <p className="text-xs text-white/40">
+                <p className="text-sm text-white/40">
                   {isSignUp ? 'Already have an account?' : "Don't have an account?"}
                   <button 
                     type="button"
@@ -454,14 +454,14 @@ const AuthScreen = ({ onLogin }) => {
 
               {/* Minimalist Demo Credentials */}
               {!isSignUp && (
-                <div className="mt-12 flex justify-center gap-12 pt-6 border-t border-white/5 opacity-40 hover:opacity-100 transition-opacity duration-300">
+                <div className="mt-12 flex justify-center gap-12 pt-6 border-t border-white/5 opacity-60 hover:opacity-100 transition-opacity duration-300">
                   <div className="flex flex-col items-center gap-1">
-                    <span className="text-[9px] font-medium text-white/50 uppercase tracking-[0.2em]">Demo Email</span>
-                    <span className="text-xs font-mono text-cyan-100 tracking-wider">demo</span>
+                    <span className="text-[11px] font-medium text-white/60 uppercase tracking-[0.2em]">Demo Email</span>
+                    <span className="text-sm font-mono text-cyan-100 tracking-wider">demo</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
-                    <span className="text-[9px] font-medium text-white/50 uppercase tracking-[0.2em]">Demo Pass</span>
-                    <span className="text-xs font-mono text-cyan-100 tracking-wider">skillgap2024</span>
+                    <span className="text-[11px] font-medium text-white/60 uppercase tracking-[0.2em]">Demo Pass</span>
+                    <span className="text-sm font-mono text-cyan-100 tracking-wider">skillgap2024</span>
                   </div>
                 </div>
               )}

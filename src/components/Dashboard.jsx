@@ -6,36 +6,7 @@ import {
   CheckCircle2, Circle, AlertTriangle, Star, Flame,
   Brain, Code2, BarChart2
 } from 'lucide-react';
-import { getRoadmapByTechnology, getTechNameById } from '../data/dataset';
-
-// ─────────────────────────────────────
-// Helper: Build roadmap data from techId
-// ─────────────────────────────────────
-const getRoadmapData = (techId) => {
-  const roadmap = getRoadmapByTechnology(techId);
-  if (!roadmap) return null;
-  const weekTitles = [
-    'Foundation & Core Concepts',
-    'Intermediate Concepts',
-    'Advanced Topics & Integration',
-    'Mastery & Specialization',
-  ];
-  const weeks = ['week1', 'week2', 'week3', 'week4']
-    .map((key, idx) =>
-      roadmap.roadmap[key]
-        ? {
-            week: idx + 1,
-            title: weekTitles[idx],
-            days: roadmap.roadmap[key].map((task, d) => ({
-              day: idx * 7 + d + 1,
-              task,
-            })),
-          }
-        : null
-    )
-    .filter(Boolean);
-  return { weeks, technology: roadmap.technology };
-};
+import { getTechNameById, generateRoadmapData } from '../data/dataset';
 
 // ─────────────────────────────────────
 // AI Mentor contextual responses
@@ -88,11 +59,11 @@ const OverviewTab = ({ session, userProfile }) => {
     >
       {/* Welcome banner */}
       <div>
-        <p className="text-[10px] font-mono tracking-[0.4em] text-white/30 uppercase mb-2">
+        <p className="text-xs font-mono tracking-[0.4em] text-white/50 uppercase mb-2">
           Welcome Back
         </p>
         <h2 className="text-4xl md:text-5xl font-display font-black tracking-tighter text-white leading-none">
-          {userProfile?.name || 'Operator'}.
+          {userProfile?.name || 'User'}.
           <span className="text-white/20 ml-3 text-2xl font-light">Dashboard</span>
         </h2>
       </div>
@@ -130,7 +101,7 @@ const OverviewTab = ({ session, userProfile }) => {
               >
                 {accuracy}<span className="text-lg text-cyan-400">%</span>
               </motion.span>
-              <span className="text-[9px] font-mono text-white/30 tracking-widest uppercase mt-1">Mastery</span>
+              <span className="text-[11px] font-mono text-white/50 tracking-widest uppercase mt-1">Mastery</span>
             </div>
           </div>
           <div className={`px-4 py-2 rounded-full border text-xs font-bold tracking-widest uppercase backdrop-blur-xl ${colorMap[levelColor]}`}>
@@ -152,7 +123,7 @@ const OverviewTab = ({ session, userProfile }) => {
               <Icon size={18} className="text-white/20 mb-4 group-hover:text-cyan-400 transition-colors" />
               <div>
                 <p className="text-2xl font-display font-bold text-white">{value}</p>
-                <p className="text-[10px] font-mono text-white/30 tracking-widest uppercase mt-1">{label}</p>
+                <p className="text-xs font-mono text-white/50 tracking-widest uppercase mt-1">{label}</p>
               </div>
             </motion.div>
           ))}
@@ -162,7 +133,7 @@ const OverviewTab = ({ session, userProfile }) => {
       {/* Skills mapped */}
       {techNames.length > 0 && (
         <div className="bg-white/[0.02] border border-white/6 rounded-3xl p-8">
-          <p className="text-[10px] font-mono tracking-[0.4em] text-white/30 uppercase mb-6">Skills Mapped</p>
+          <p className="text-xs font-mono tracking-[0.4em] text-white/50 uppercase mb-6">Skills Mapped</p>
           <div className="flex flex-wrap gap-3">
             {techNames.map((name, i) => (
               <motion.div
@@ -211,7 +182,7 @@ const ReAssignTab = ({ onReAssign }) => (
       >
         <RefreshCw size={32} className="text-orange-400" />
       </motion.div>
-      <p className="text-[10px] font-mono tracking-[0.4em] text-orange-400/60 uppercase mb-4">
+      <p className="text-xs font-mono tracking-[0.4em] text-orange-400/80 uppercase mb-4">
         Re-Assignment Protocol
       </p>
       <h2 className="text-5xl md:text-6xl font-display font-black tracking-tighter text-white leading-none mb-6">
@@ -219,7 +190,7 @@ const ReAssignTab = ({ onReAssign }) => (
         <br />
         <span className="text-white/20">Assessment.</span>
       </h2>
-      <p className="text-white/40 text-base font-light tracking-wide max-w-md mx-auto leading-relaxed">
+      <p className="text-white/50 text-base font-light tracking-wide max-w-md mx-auto leading-relaxed">
         Your current session data will be cleared. You'll go through a fresh domain, skill, and knowledge evaluation — generating a new personalized roadmap.
       </p>
     </div>
@@ -237,7 +208,7 @@ const ReAssignTab = ({ onReAssign }) => (
         </span>
         <motion.div className="absolute inset-0 bg-orange-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       </motion.button>
-      <p className="text-[10px] font-mono text-white/20 tracking-widest uppercase">
+      <p className="text-xs font-mono text-white/40 tracking-widest uppercase">
         This action cannot be undone
       </p>
     </div>
@@ -247,12 +218,14 @@ const ReAssignTab = ({ onReAssign }) => (
 // ─────────────────────────────────────
 // TAB: Roadmap (embedded)
 // ─────────────────────────────────────
-const RoadmapTab = ({ techs }) => {
+const RoadmapTab = ({ session }) => {
   const [expandedWeek, setExpandedWeek] = useState(0);
+  const { techs = [], accuracy = 0 } = session || {};
   const techId = techs?.[0];
-  const roadmapData = getRoadmapData(techId) || getRoadmapData('tech_c');
+  const roadmapData = generateRoadmapData(techId, accuracy);
+
   if (!roadmapData) return <p className="text-white/30 text-center mt-20">No roadmap data available.</p>;
-  const { weeks, technology } = roadmapData;
+  const { weeks, technology, recommendation } = roadmapData;
 
   return (
     <motion.div
@@ -263,10 +236,15 @@ const RoadmapTab = ({ techs }) => {
       className="space-y-6"
     >
       <div>
-        <p className="text-[10px] font-mono tracking-[0.4em] text-white/30 uppercase mb-2">Projected Pathway</p>
+        <p className="text-xs font-mono tracking-[0.4em] text-white/50 uppercase mb-2">Projected Pathway</p>
         <h2 className="text-4xl font-display font-black tracking-tighter text-white">
           {technology} <span className="text-white/20">Roadmap.</span>
         </h2>
+        {recommendation && (
+          <p className="text-xs font-mono text-cyan-400/60 uppercase tracking-widest mt-2">
+            Diagnostic: {recommendation}
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -302,7 +280,7 @@ const RoadmapTab = ({ techs }) => {
                 >
                   {week.days.map((day) => (
                     <div key={day.day} className="p-5 rounded-2xl bg-white/[0.02] border border-white/5 flex items-start gap-4 hover:border-white/10 transition-colors">
-                      <span className="text-[10px] font-mono text-cyan-400/40 mt-0.5 shrink-0">
+                      <span className="text-[11px] font-mono text-cyan-400/60 mt-0.5 shrink-0">
                         {String(day.day).padStart(2, '0')}
                       </span>
                       <p className="text-sm text-white/50 font-light leading-relaxed">{day.task}</p>
@@ -388,7 +366,7 @@ const MentorTab = ({ session }) => {
             animate={{ opacity: 1, y: 0 }}
             className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
           >
-            <span className="text-[8px] font-mono tracking-[0.4em] text-white/20 uppercase mb-3">
+            <span className="text-xs font-mono tracking-[0.4em] text-white/40 uppercase mb-3">
               {msg.role === 'user' ? 'You' : 'AI Mentor'}
             </span>
             <div className={`max-w-[80%] text-base font-light leading-relaxed tracking-wide rounded-2xl px-5 py-4
@@ -404,7 +382,7 @@ const MentorTab = ({ session }) => {
 
         {isTyping && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-start">
-            <span className="text-[8px] font-mono tracking-[0.4em] text-white/20 uppercase mb-3">AI Mentor • Processing</span>
+            <span className="text-xs font-mono tracking-[0.4em] text-white/40 uppercase mb-3">AI Mentor • Processing</span>
             <div className="flex gap-2 px-5 py-4">
               {[0, 1, 2].map(i => (
                 <motion.div
@@ -427,7 +405,7 @@ const MentorTab = ({ session }) => {
             key={prompt}
             onClick={() => handleSend(prompt)}
             disabled={isTyping}
-            className="px-3 py-1.5 rounded-full border border-white/10 text-[10px] font-mono text-white/40 hover:text-white/70 hover:border-white/30 transition-all disabled:opacity-30"
+            className="px-3 py-1.5 rounded-full border border-white/10 text-xs font-mono text-white/60 hover:text-white/80 hover:border-white/30 transition-all disabled:opacity-30"
           >
             {prompt}
           </button>
@@ -462,7 +440,7 @@ const MentorTab = ({ session }) => {
 // ─────────────────────────────────────
 const TABS = [
   { id: 'overview',    label: 'Overview',    icon: LayoutDashboard },
-  { id: 'reassign',   label: 'Re-Assign',   icon: RefreshCw },
+
   { id: 'roadmap',    label: 'Roadmap',     icon: Map },
   { id: 'mentor',     label: 'AI Mentor',   icon: Bot },
 ];
@@ -477,7 +455,7 @@ const Dashboard = ({ userProfile, session, onReAssign, onLogout }) => {
       <aside className="hidden md:flex flex-col w-64 shrink-0 min-h-screen border-r border-white/5 px-6 py-10 sticky top-0 h-screen">
         {/* Logo */}
         <div className="mb-12">
-          <span className="text-[9px] font-mono tracking-[0.4em] text-cyan-400/60 uppercase block mb-1">SkillGap</span>
+          <span className="text-[11px] font-mono tracking-[0.4em] text-cyan-400/80 uppercase block mb-1">SkillGap</span>
           <span className="text-2xl font-display font-black tracking-tighter text-white">AURA</span>
         </div>
 
@@ -488,7 +466,7 @@ const Dashboard = ({ userProfile, session, onReAssign, onLogout }) => {
           </div>
           <div className="overflow-hidden">
             <p className="text-xs font-bold text-white truncate">{userProfile?.name || 'Operator'}</p>
-            <p className="text-[9px] font-mono text-white/30 truncate">{userProfile?.role || 'User'}</p>
+            <p className="text-[11px] font-mono text-white/50 truncate">{userProfile?.role || 'User'}</p>
           </div>
         </div>
 
@@ -513,13 +491,27 @@ const Dashboard = ({ userProfile, session, onReAssign, onLogout }) => {
           ))}
         </nav>
 
+        {/* Re-Assignment Hub */}
+        <div className="space-y-3 mb-10">
+          <p className="text-xs font-mono text-white/50 tracking-widest uppercase flex items-center gap-2">
+            <RefreshCw size={10} />
+            Re-Assignment Hub
+          </p>
+          <button
+            onClick={() => setActiveTab('reassign')}
+            className="w-full py-4 rounded-2xl bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-xs font-bold tracking-[0.2em] uppercase"
+          >
+            Restart Evaluation
+          </button>
+        </div>
+
         {/* Logout */}
         <button
           onClick={onLogout}
-          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/20 hover:text-white/60 hover:bg-white/4 transition-all duration-300 mt-4"
+          className="flex items-center gap-4 px-6 py-4 rounded-2xl text-base font-bold text-white/30 hover:text-red-400 hover:bg-red-500/5 border border-transparent hover:border-red-500/20 transition-all duration-500 mt-auto group"
         >
-          <LogOut size={16} />
-          Logout
+          <LogOut size={20} className="group-hover:scale-110 transition-transform" />
+          <span className="tracking-[0.2em] uppercase text-xs">Disconnect</span>
         </button>
       </aside>
 
@@ -528,13 +520,13 @@ const Dashboard = ({ userProfile, session, onReAssign, onLogout }) => {
         {/* Page header */}
         <div className="mb-10 hidden md:flex items-center justify-between">
           <div>
-            <p className="text-[9px] font-mono tracking-[0.4em] text-white/20 uppercase">
+            <p className="text-[11px] font-mono tracking-[0.4em] text-white/40 uppercase">
               {TABS.find(t => t.id === activeTab)?.label}
             </p>
           </div>
           <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-white/8 bg-white/[0.02]">
             <BarChart2 size={12} className="text-cyan-400" />
-            <span className="text-[10px] font-mono text-white/40 tracking-wider">
+            <span className="text-xs font-mono text-white/60 tracking-wider">
               {session?.accuracy ?? 0}% Overall Score
             </span>
           </div>
@@ -544,7 +536,7 @@ const Dashboard = ({ userProfile, session, onReAssign, onLogout }) => {
         <AnimatePresence mode="wait">
           {activeTab === 'overview'  && <OverviewTab  key="overview"  session={session} userProfile={userProfile} />}
           {activeTab === 'reassign'  && <ReAssignTab  key="reassign"  onReAssign={onReAssign} />}
-          {activeTab === 'roadmap'   && <RoadmapTab   key="roadmap"   techs={session?.techs || []} />}
+          {activeTab === 'roadmap'   && <RoadmapTab   key="roadmap"   session={session} />}
           {activeTab === 'mentor'    && <MentorTab    key="mentor"    session={session} />}
         </AnimatePresence>
       </main>
@@ -559,15 +551,15 @@ const Dashboard = ({ userProfile, session, onReAssign, onLogout }) => {
               ${activeTab === id ? 'text-cyan-400' : 'text-white/20 hover:text-white/50'}`}
           >
             <Icon size={18} />
-            <span className="text-[9px] font-mono tracking-widest uppercase">{label}</span>
+            <span className="text-[11px] font-mono tracking-widest uppercase">{label}</span>
           </button>
         ))}
         <button
           onClick={onLogout}
-          className="flex-1 flex flex-col items-center gap-1 py-3 text-white/20 hover:text-white/50 transition-colors"
+          className="flex-1 flex flex-col items-center gap-1 py-4 text-white/30 hover:text-red-400 transition-all duration-300 group"
         >
-          <LogOut size={18} />
-          <span className="text-[9px] font-mono tracking-widest uppercase">Exit</span>
+          <LogOut size={22} className="group-active:scale-90 transition-transform" />
+          <span className="text-[11px] font-mono tracking-[0.2em] uppercase font-bold">Disconnect</span>
         </button>
       </nav>
     </div>

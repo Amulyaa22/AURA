@@ -5,21 +5,35 @@ import { getQuestionsByTechnologies, formatQuestionsForEngine, getTechNameById }
 
 const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
   const [questions, setQuestions] = useState([]);
+  const [loadError, setLoadError] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
+  const [dynamicLimit, setDynamicLimit] = useState(5);
 
   useEffect(() => {
-    if (!techs || techs.length === 0) return;
-    const rawQuestions = getQuestionsByTechnologies(techs, 4);
-    const formattedQuestions = formatQuestionsForEngine(rawQuestions).map(q => ({
-      ...q,
-      question: q.text || q.question,
-      tech: q.technologyId
-    }));
-    setQuestions(formattedQuestions);
+    try {
+      if (!techs || techs.length === 0) return;
+      // Fetch a larger pool of questions (up to 10 per technology)
+      const rawQuestions = getQuestionsByTechnologies(techs, 10);
+      if (!rawQuestions || rawQuestions.length === 0) {
+        console.warn("QuestionEngine: no questions returned from getQuestionsByTechnologies for techs:", techs);
+      }
+      const formattedQuestions = formatQuestionsForEngine(rawQuestions).map(q => ({
+        ...q,
+        question: q.text || q.question,
+        tech: q.technologyId
+      }));
+      setQuestions(formattedQuestions);
+      
+      // Ensure we have at least 5 questions if possible, otherwise use what we have
+      setDynamicLimit(Math.min(5, formattedQuestions.length));
+    } catch (err) {
+      console.error("Error formatting questions in QuestionEngine:", err);
+      setLoadError(err.message || String(err));
+    }
   }, [techs]);
 
   useEffect(() => {
@@ -40,6 +54,9 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
     setTimeout(() => {
       const newAnswer = {
         questionId: questions[currentIndex].id,
+        question: questions[currentIndex].question,
+        options: questions[currentIndex].options,
+        correctIndex: questions[currentIndex].correctAnswer,
         selected: -2,
         correct: false,
         skipped: true,
@@ -50,7 +67,7 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
       setAnswers(updatedAnswers);
       setIsAnalyzing(false);
       setTimeout(() => {
-        if (currentIndex < questions.length - 1) {
+        if (currentIndex < dynamicLimit - 1) {
           setCurrentIndex(prev => prev + 1);
           setSelectedOption(null);
           setTimeLeft(60);
@@ -59,7 +76,7 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
         }
       }, 400);
     }, 600);
-  }, [selectedOption, questions, currentIndex, answers, onComplete]);
+  }, [selectedOption, questions, currentIndex, answers, onComplete, dynamicLimit]);
 
   const handleOptionSelect = useCallback((optionIndex) => {
     if (selectedOption !== null || questions.length === 0) return;
@@ -70,6 +87,9 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
       const isCorrect = optionIndex === questions[currentIndex].correctAnswer;
       const newAnswer = { 
         questionId: questions[currentIndex].id,
+        question: questions[currentIndex].question,
+        options: questions[currentIndex].options,
+        correctIndex: questions[currentIndex].correctAnswer,
         selected: optionIndex,
         correct: isCorrect,
         difficulty: questions[currentIndex].difficulty,
@@ -80,8 +100,22 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
       setAnswers(updatedAnswers);
       setIsAnalyzing(false);
       
+      // Calculate accuracy to determine if we should ask more questions
+      const correctCount = updatedAnswers.filter(a => a.correct).length;
+      const currentAccuracy = correctCount / updatedAnswers.length;
+      
       setTimeout(() => {
-        if (currentIndex < questions.length - 1) {
+        let newLimit = dynamicLimit;
+        
+        // Adaptive logic: If the user is doing well (accuracy >= 80%), 
+        // and we're at the current limit, increase the limit by 2, 
+        // up to the total available questions in the pool.
+        if (currentAccuracy >= 0.8 && (currentIndex + 1) >= dynamicLimit && dynamicLimit < questions.length) {
+          newLimit = Math.min(questions.length, dynamicLimit + 2);
+          setDynamicLimit(newLimit);
+        }
+
+        if (currentIndex < newLimit - 1) {
           setCurrentIndex(prev => prev + 1);
           setSelectedOption(null);
           setTimeLeft(60);
@@ -90,9 +124,41 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
         }
       }, 600);
     }, 1200);
-  }, [selectedOption, questions, currentIndex, answers, onComplete]);
+  }, [selectedOption, questions, currentIndex, answers, onComplete, dynamicLimit]);
 
-  if (questions.length === 0) return null;
+  if (questions.length === 0) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center px-6 relative z-20 font-sans text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-md w-full bg-white/[0.02] border border-white/5 p-12 rounded-[2rem] backdrop-blur-xl"
+        >
+          <div className="w-16 h-16 rounded-full border border-red-500/20 flex items-center justify-center mx-auto mb-8 text-red-400">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="12" y1="19" x2="12.01" y2="19"/></svg>
+          </div>
+          <h3 className="text-2xl font-display font-black text-white uppercase tracking-tighter mb-4">
+            Test Loading Failed
+          </h3>
+          <p className="text-base text-white/50 font-mono mb-8 leading-relaxed">
+            {loadError 
+              ? `An error occurred: ${loadError}`
+              : "Could not find or format assessment questions for the selected technology calibration."}
+          </p>
+          <div className="text-left bg-black/40 border border-white/5 p-4 rounded-xl mb-8 font-mono text-xs text-white/50 space-y-1">
+            <div>Target Domain: {domain || 'None'}</div>
+            <div>Selected Techs: {techs ? JSON.stringify(techs) : 'None'}</div>
+          </div>
+          <button
+            onClick={onBack}
+            className="w-full py-4 rounded-full bg-white text-black font-bold tracking-[0.2em] uppercase text-xs hover:bg-cyan hover:text-black transition-all duration-300"
+          >
+            Go Back & Recalibrate
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
   
   const currentQuestion = questions[currentIndex];
 
@@ -112,16 +178,16 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 onClick={onBack}
-                className="flex items-center gap-2 text-[10px] font-mono tracking-[0.4em] text-white/25 hover:text-cyan-400 uppercase transition-colors duration-300"
+                className="flex items-center gap-2 text-xs font-mono tracking-[0.4em] text-white/60 hover:text-cyan hover:scale-105 transition-all uppercase px-4 py-2 rounded-full border border-white/5 hover:border-cyan/30 hover:bg-cyan/5 group"
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
                 Back
               </motion.button>
             )}
             <div className="flex flex-col opacity-40">
-              <span className="text-[10px] font-mono tracking-[0.4em] uppercase mb-2">Sequence</span>
+              <span className="text-xs font-mono tracking-[0.4em] uppercase mb-2">Sequence</span>
               <span className="text-xl font-display font-black text-white">
-                0{currentIndex + 1} <span className="text-white/20">/ 0{questions.length}</span>
+                0{currentIndex + 1} <span className="text-white/20">/ 0{dynamicLimit}</span>
               </span>
             </div>
           </div>
@@ -180,7 +246,7 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
                   >
                     {timeLeft}
                   </span>
-                  <span className="text-[7px] font-mono tracking-widest text-white/20 uppercase mt-0.5">sec</span>
+                  <span className="text-[11px] font-mono tracking-widest text-white/60 uppercase mt-0.5">sec</span>
                 </div>
               </motion.div>
             );
@@ -268,7 +334,7 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={handleSkip}
-                  className="flex items-center gap-3 px-8 py-3 rounded-full border border-white/8 text-white/25 hover:text-white/50 hover:border-white/20 transition-all duration-300 text-[10px] font-mono tracking-[0.35em] uppercase"
+                  className="flex items-center gap-3 px-8 py-3 rounded-full border border-white/8 text-white/40 hover:text-white/60 hover:border-white/20 transition-all duration-300 text-xs font-mono tracking-[0.35em] uppercase"
                 >
                   <span className="w-3 h-px bg-white/20" />
                   Don&apos;t Know — Skip
@@ -297,7 +363,7 @@ const QuestionEngine = ({ techs, domain, onComplete, onBack }) => {
               >
                 <div className="w-2 h-2 bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,1)]" />
               </motion.div>
-              <span className="text-[10px] font-mono tracking-[0.8em] text-white/40 uppercase">Processing</span>
+              <span className="text-xs font-mono tracking-[0.8em] text-white/60 uppercase">Processing</span>
             </div>
           </motion.div>
         )}

@@ -61,13 +61,13 @@ const LandingPage = ({ onStart }) => {
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          style={{ x: lx, y: ly }}
+          style={{ x: lx, y: ly, willChange: 'transform' }}
           className="col-span-4 flex flex-col gap-4"
         >
           {/* Header */}
           <div className="flex items-center gap-2 mb-1">
-            <Activity size={9} className="text-cyan/40" />
-            <span className="text-[8px] font-mono tracking-[0.6em] text-cyan/40 uppercase">System Status</span>
+            <Activity size={12} className="text-cyan/60" />
+            <span className="text-[11px] font-mono tracking-[0.6em] text-cyan/60 uppercase">System Status</span>
           </div>
 
           {/* Status rows */}
@@ -80,16 +80,16 @@ const LandingPage = ({ onStart }) => {
                 transition={{ delay: 0.15 + i * 0.1, duration: 0.6 }}
                 className="flex items-center justify-between py-2.5 border-b border-white/[0.04]"
               >
-                <span className="text-[9px] font-mono text-white/25 uppercase tracking-widest">{row.label}</span>
+                <span className="text-[11px] font-mono text-white/40 uppercase tracking-widest">{row.label}</span>
                 <div className="flex items-center gap-1.5">
                   {row.pulse && (
                     <motion.span
                       animate={{ opacity: [0.3, 1, 0.3] }}
                       transition={{ duration: 1.6 + i * 0.3, repeat: Infinity }}
-                      className="w-1 h-1 rounded-full bg-cyan inline-block"
+                      className="w-1.5 h-1.5 rounded-full bg-cyan inline-block"
                     />
                   )}
-                  <span className="text-[9px] font-mono text-cyan/55 tracking-wider">{row.value}</span>
+                  <span className="text-[11px] font-mono text-cyan/70 tracking-wider">{row.value}</span>
                 </div>
               </motion.div>
             ))}
@@ -104,7 +104,7 @@ const LandingPage = ({ onStart }) => {
           >
             {METRICS.map((m, i) => (
               <div key={i} className="p-3 border border-white/[0.04] rounded-xl bg-white/[0.015]">
-                <div className="text-[7px] font-mono text-white/20 uppercase tracking-widest mb-1.5">{m.label}</div>
+                <div className="text-xs font-mono text-white/50 uppercase tracking-widest mb-1.5">{m.label}</div>
                 <div className="text-base font-mono font-bold text-white/60">{m.value}</div>
               </div>
             ))}
@@ -118,8 +118,8 @@ const LandingPage = ({ onStart }) => {
             className="p-4 rounded-2xl border border-white/[0.04] bg-white/[0.01]"
           >
             <div className="flex items-center gap-2 mb-3">
-              <Cpu size={8} className="text-white/20" />
-              <span className="text-[7px] font-mono tracking-[0.5em] text-white/15 uppercase">System Log</span>
+              <Cpu size={12} className="text-white/40" />
+              <span className="text-xs font-mono tracking-[0.5em] text-white/40 uppercase">System Log</span>
             </div>
             {LOGS.map((log, i) => (
               <motion.p
@@ -127,7 +127,7 @@ const LandingPage = ({ onStart }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.2 + i * 0.22, duration: 0.5 }}
-                className="text-[9px] font-mono text-white/20 leading-relaxed"
+                className="text-[11px] font-mono text-white/40 leading-relaxed"
               >
                 {log}
               </motion.p>
@@ -154,7 +154,7 @@ const LandingPage = ({ onStart }) => {
               transition={{ duration: 1.6, repeat: Infinity }}
               className="w-1.5 h-1.5 rounded-full bg-cyan block"
             />
-            <span className="text-[8px] font-mono tracking-[0.4em] text-white/30 uppercase">
+            <span className="text-[11px] font-mono tracking-[0.4em] text-white/50 uppercase">
               Build v4.1 &nbsp;·&nbsp; Neural Core Active
             </span>
           </motion.div>
@@ -179,7 +179,7 @@ const LandingPage = ({ onStart }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7, duration: 1 }}
-            className="text-sm font-light text-white/25 max-w-[260px] mx-auto leading-relaxed mb-10"
+            className="text-base font-light text-white/40 max-w-[320px] mx-auto leading-relaxed mb-10"
           >
             Adaptive assessments. Cognitive analysis.<br />Precision paths to mastery.
           </motion.p>
@@ -203,7 +203,7 @@ const LandingPage = ({ onStart }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.4, duration: 1 }}
-            className="mt-10 text-[7px] font-mono tracking-[0.5em] text-white/10 uppercase"
+            className="mt-10 text-xs font-mono tracking-[0.5em] text-white/40 uppercase"
           >
             Adaptive User Response Analyzer
           </motion.p>
@@ -214,13 +214,13 @@ const LandingPage = ({ onStart }) => {
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          style={{ x: rx, y: ry }}
+          style={{ x: rx, y: ry, willChange: 'transform' }}
           className="col-span-4 flex flex-col gap-4"
         >
           {/* Header */}
           <div className="flex items-center justify-end gap-2 mb-1">
-            <span className="text-[8px] font-mono tracking-[0.6em] text-cyan/40 uppercase">Skill Preview</span>
-            <BarChart2 size={9} className="text-cyan/40" />
+            <span className="text-xs font-mono tracking-[0.6em] text-cyan/60 uppercase">Skill Preview</span>
+            <BarChart2 size={12} className="text-cyan/60" />
           </div>
 
           {/* Skill score cards */}
@@ -234,7 +234,7 @@ const LandingPage = ({ onStart }) => {
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <div className="text-[7px] font-mono text-white/18 uppercase tracking-widest mb-1">{card.level}</div>
+                  <div className="text-xs font-mono text-white/50 uppercase tracking-widest mb-1">{card.level}</div>
                   <div className="text-sm font-display font-black text-white/65 uppercase tracking-tight">{card.title}</div>
                 </div>
                 <span className="text-xl font-mono font-bold text-white/35">{card.score}</span>
@@ -258,8 +258,8 @@ const LandingPage = ({ onStart }) => {
             className="p-4 border border-white/[0.04] rounded-2xl bg-white/[0.01]"
           >
             <div className="flex items-center gap-2 mb-4">
-              <GitBranch size={8} className="text-white/20" />
-              <span className="text-[7px] font-mono tracking-[0.5em] text-white/15 uppercase">Roadmap Preview</span>
+              <GitBranch size={12} className="text-white/40" />
+              <span className="text-xs font-mono tracking-[0.5em] text-white/40 uppercase">Roadmap Preview</span>
             </div>
             <div className="flex items-center">
               {ROADMAP.map((step, i) => (
@@ -271,7 +271,7 @@ const LandingPage = ({ onStart }) => {
                       transition={{ delay: 1 + i * 0.1, duration: 0.4, type: 'spring' }}
                       className={`w-2 h-2 rounded-full ${i < 2 ? 'bg-cyan/60' : 'bg-white/10'}`}
                     />
-                    <span className="text-[6px] font-mono text-white/20 uppercase">{step}</span>
+                    <span className="text-[11px] font-mono text-white/50 uppercase">{step}</span>
                   </div>
                   {i < ROADMAP.length - 1 && (
                     <div className={`flex-1 h-px mb-3 mx-0.5 ${i < 1 ? 'bg-cyan/25' : 'bg-white/[0.04]'}`} />
@@ -288,10 +288,10 @@ const LandingPage = ({ onStart }) => {
             transition={{ delay: 0.9, duration: 0.7 }}
             className="p-4 border border-white/[0.04] rounded-2xl bg-white/[0.01] flex items-center gap-4"
           >
-            <TrendingUp size={16} className="text-cyan/30 shrink-0" />
+            <TrendingUp size={20} className="text-cyan/60 shrink-0" />
             <div>
-              <div className="text-[7px] font-mono text-white/15 uppercase tracking-widest mb-1">Avg Improvement</div>
-              <div className="text-sm font-mono font-bold text-white/50">+31% <span className="text-white/20 text-[9px]">after first session</span></div>
+              <div className="text-xs font-mono text-white/40 uppercase tracking-widest mb-1">Avg Improvement</div>
+              <div className="text-sm font-mono font-bold text-white/50">+31% <span className="text-white/40 text-[11px]">after first session</span></div>
             </div>
           </motion.div>
         </motion.div>

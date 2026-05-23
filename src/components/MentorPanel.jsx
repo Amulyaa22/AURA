@@ -71,7 +71,7 @@ const MentorPanel = ({ onBack, techs = [], accuracy = 0, isFirstTime = false }) 
               <Brain size={18} className="text-cyan-400" />
             </div>
             <div>
-              <p className="text-[10px] font-mono tracking-[0.4em] text-cyan-400/60 uppercase mb-0.5">Phase 04 // Guidance</p>
+              <p className="text-xs font-mono tracking-[0.4em] text-cyan-400/80 uppercase mb-0.5">Phase 04 // Guidance</p>
               <h2 className="text-2xl font-display font-black text-white uppercase tracking-tighter">AI Mentor.</h2>
             </div>
           </div>
@@ -99,7 +99,7 @@ const MentorPanel = ({ onBack, techs = [], accuracy = 0, isFirstTime = false }) 
               animate={{ opacity: 1, y: 0 }}
               className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
             >
-              <span className="text-[8px] font-mono tracking-[0.4em] text-white/20 uppercase mb-3">
+              <span className="text-xs font-mono tracking-[0.4em] text-white/40 uppercase mb-3">
                 {msg.role === 'user' ? 'You' : 'System'}
               </span>
               <div className={`max-w-[82%] text-base md:text-lg font-light leading-relaxed tracking-wide
@@ -115,7 +115,7 @@ const MentorPanel = ({ onBack, techs = [], accuracy = 0, isFirstTime = false }) 
 
           {isTyping && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-start">
-              <span className="text-[8px] font-mono tracking-[0.4em] text-white/20 uppercase mb-3">Processing</span>
+              <span className="text-xs font-mono tracking-[0.4em] text-white/40 uppercase mb-3">Processing</span>
               <div className="flex gap-2 px-2 py-3">
                 {[0, 1, 2].map(i => (
                   <motion.div
@@ -138,7 +138,7 @@ const MentorPanel = ({ onBack, techs = [], accuracy = 0, isFirstTime = false }) 
               key={p}
               onClick={() => handleSend(p)}
               disabled={isTyping}
-              className="px-3 py-1.5 rounded-full border border-white/10 text-[10px] font-mono text-white/35 hover:text-white/65 hover:border-white/25 transition-all disabled:opacity-25"
+              className="px-3 py-1.5 rounded-full border border-white/10 text-xs font-mono text-white/50 hover:text-white/80 hover:border-white/25 transition-all disabled:opacity-25"
             >
               {p}
             </button>

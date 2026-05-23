@@ -231,7 +231,7 @@ function App() {
               {currentStep === STEPS.DOMAIN && (
                 <motion.div key="domain" variants={pageVariants} initial="initial" animate="animate" exit="exit"
                   transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}>
-                  <DomainSelector onSelect={handleDomainSelect} selectedDomain={selectedDomain} />
+                  <DomainSelector onSelect={handleDomainSelect} onBack={handleBack} selectedDomain={selectedDomain} />
                 </motion.div>
               )}
 
@@ -253,7 +253,13 @@ function App() {
               {currentStep === STEPS.TEST && (
                 <motion.div key="test" variants={pageVariants} initial="initial" animate="animate" exit="exit"
                   transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}>
-                  <QuestionEngine techs={selectedTechs} domain={selectedDomain} onComplete={handleTestComplete} onBack={handleBack} />
+                  <QuestionEngine
+                    key={`test-${selectedTechs.join('-')}-${Date.now()}`}
+                    techs={selectedTechs}
+                    domain={selectedDomain}
+                    onComplete={handleTestComplete}
+                    onBack={handleBack}
+                  />
                 </motion.div>
               )}
 
@@ -274,7 +280,12 @@ function App() {
               {currentStep === STEPS.ROADMAP && (
                 <motion.div key="roadmap" variants={pageVariants} initial="initial" animate="animate" exit="exit"
                   transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}>
-                  <RoadmapTimeline onContinue={handleRoadmapContinue} techId={selectedTechs[0]} />
+                  <RoadmapTimeline 
+                    key={`roadmap-${selectedTechs[0]}`}
+                    onContinue={handleRoadmapContinue} 
+                    techId={selectedTechs[0]} 
+                    answers={testAnswers}
+                  />
                 </motion.div>
               )}
 

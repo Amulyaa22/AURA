@@ -27,13 +27,13 @@ const TechSelector = ({ domain, selectedTechs, onToggle, onContinue, onBack }) =
             <AlertTriangle size={28} className="text-yellow-400/70" />
           </div>
           <div>
-            <span className="text-[10px] font-mono tracking-[0.5em] text-white/20 uppercase block mb-4">
+            <span className="text-xs font-mono tracking-[0.5em] text-white/40 uppercase block mb-4">
               No Data Available
             </span>
             <h2 className="text-4xl font-display font-black text-white tracking-tighter uppercase leading-tight mb-4">
               No Technologies Found
             </h2>
-            <p className="text-sm text-white/30 font-mono leading-relaxed">
+            <p className="text-base text-white/40 font-mono leading-relaxed">
               This domain doesn&apos;t have any technologies in the dataset yet.
               Please choose a different domain to continue.
             </p>
@@ -54,13 +54,30 @@ const TechSelector = ({ domain, selectedTechs, onToggle, onContinue, onBack }) =
 
   return (
     <div className="min-h-screen py-24 px-6 relative z-10 flex flex-col items-center font-sans">
+      {/* Back button */}
+      {onBack && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="w-full max-w-screen-xl mx-auto mb-8 flex justify-start"
+        >
+          <button
+            onClick={onBack}
+            className="flex items-center gap-2 text-xs font-mono tracking-[0.4em] text-white/60 hover:text-cyan hover:scale-105 transition-all uppercase px-4 py-2 rounded-full border border-white/5 hover:border-cyan/30 hover:bg-cyan/5 group"
+          >
+            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+            Back to Domains
+          </button>
+        </motion.div>
+      )}
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
         className="text-center mb-32"
       >
-        <span className="text-[10px] font-mono tracking-[0.6em] text-cyan/50 uppercase mb-4 block">
+        <span className="text-xs font-mono tracking-[0.6em] text-cyan/70 uppercase mb-4 block">
           Phase 02 // Calibration
         </span>
         <h2 className="text-6xl md:text-8xl font-display font-black text-white tracking-tighter uppercase leading-none">
@@ -87,7 +104,7 @@ const TechSelector = ({ domain, selectedTechs, onToggle, onContinue, onBack }) =
               `}
             >
               <div className="flex justify-between items-start w-full mb-8">
-                <span className={`text-[10px] font-mono tracking-[0.2em] uppercase ${isSelected ? 'text-black/40' : 'text-white/20'}`}>
+                <span className={`text-xs font-mono tracking-[0.2em] uppercase ${isSelected ? 'text-black/40' : 'text-white/40'}`}>
                   {tech.category}
                 </span>
                 {isSelected && <CheckCircle2 size={20} className="text-black" />}
@@ -99,7 +116,7 @@ const TechSelector = ({ domain, selectedTechs, onToggle, onContinue, onBack }) =
 
               <div className="flex flex-wrap gap-2">
                 {tech.coreConcepts?.slice(0, 3).map((concept, idx) => (
-                  <span key={idx} className={`text-[9px] font-mono uppercase px-2 py-1 rounded-full border ${isSelected ? 'border-black/10 text-black/40' : 'border-white/5 text-white/20'}`}>
+                  <span key={idx} className={`text-[11px] font-mono uppercase px-2 py-1 rounded-full border ${isSelected ? 'border-black/10 text-black/40' : 'border-white/5 text-white/40'}`}>
                     {concept.replace(/_/g, ' ')}
                   </span>
                 ))}
