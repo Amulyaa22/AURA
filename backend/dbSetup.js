@@ -1,54 +1,55 @@
-import pg from 'pg';
+import fs from 'fs';
+import path from 'path';
 import bcrypt from 'bcryptjs';
+import { fileURLToPath } from 'url';
 
-const { Pool } = pg;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const pool = new Pool({
-  user: 'postgres',
-  host: 'db.qvruymusfoflxqkztvis.supabase.co',
-  database: 'postgres',
-  password: '3877@AMULYA',
-  port: 5432,
-  ssl: { rejectUnauthorized: false }
-});
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'users.json');
 
 async function setupDatabase() {
   console.log('Connecting to database to setup tables...');
-  
-  try {
-    // Create users table if not exists
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        full_name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) UNIQUE NOT NULL,
-        password_hash VARCHAR(255) NOT NULL,
-        skill_data JSONB DEFAULT '{}',
-        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
-    
-    console.log('✅ Users table successfully created or already exists.');
 
-    // Seed demo user if it doesn't exist
-    const { rows } = await pool.query('SELECT id FROM users WHERE email = $1', ['demo']);
-    if (rows.length === 0) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+
+    let users = [];
+    if (fs.existsSync(DB_FILE)) {
+      try {
+        users = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
+      } catch (err) {
+        users = [];
+      }
+    }
+
+    console.log('✅ Users storage initialized successfully.');
+
+    const demoIndex = users.findIndex(u => u.email === 'demo');
+    const demoPasswordHash = await bcrypt.hash('skillgap2024', 10);
+
+    if (demoIndex === -1) {
       console.log('Seeding demo user...');
-      const hashedPassword = await bcrypt.hash('skillgap2024', 10);
-      await pool.query(
-        'INSERT INTO users (full_name, email, password_hash, skill_data) VALUES ($1, $2, $3, $4)',
-        ['Demo User', 'demo', hashedPassword, JSON.stringify({})]
-      );
+      users.push({
+        id: 'usr_demo',
+        full_name: 'Demo User',
+        email: 'demo',
+        password_hash: demoPasswordHash,
+        skill_data: {},
+        created_at: new Date().toISOString()
+      });
       console.log('✅ Demo user successfully seeded.');
     } else {
       console.log('ℹ️ Demo user already exists.');
     }
+
+    fs.writeFileSync(DB_FILE, JSON.stringify(users, null, 2), 'utf-8');
   } catch (err) {
     console.error('❌ Error setting up database:', err);
-  } finally {
-    pool.end();
   }
 }
 
 setupDatabase();
-

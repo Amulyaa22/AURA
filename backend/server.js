@@ -1,16 +1,113 @@
 import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
-import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+import os from 'os';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function getDbPaths() {
+  let dataDir = path.join(__dirname, 'data');
+  let dbFile = path.join(dataDir, 'users.json');
+
+  try {
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    fs.accessSync(dataDir, fs.constants.W_OK);
+  } catch (e) {
+    dataDir = os.tmpdir();
+    dbFile = path.join(dataDir, 'aura_users.json');
+  }
+  return { dataDir, dbFile };
+}
+
+// Ensure data directory and users.json exist
+function initDb() {
+  const { dataDir, dbFile } = getDbPaths();
+  if (!fs.existsSync(dataDir)) {
+    try {
+      fs.mkdirSync(dataDir, { recursive: true });
+    } catch (e) {
+      // Fallback
+    }
+  }
+
+  if (!fs.existsSync(dbFile)) {
+    const demoPasswordHash = bcrypt.hashSync('skillgap2024', 10);
+    const initialUsers = [
+      {
+        id: 'usr_demo',
+        full_name: 'Demo User',
+        email: 'demo',
+        password_hash: demoPasswordHash,
+        skill_data: {},
+        created_at: new Date().toISOString()
+      }
+    ];
+    try {
+      fs.writeFileSync(dbFile, JSON.stringify(initialUsers, null, 2), 'utf-8');
+      console.log('✅ Local user database initialized with demo account.');
+    } catch (e) {
+      console.error('Error writing DB file:', e);
+    }
+  } else {
+    // Ensure demo user exists in DB
+    try {
+      const users = JSON.parse(fs.readFileSync(dbFile, 'utf-8'));
+      const hasDemo = users.some(u => u.email === 'demo');
+      if (!hasDemo) {
+        const demoPasswordHash = bcrypt.hashSync('skillgap2024', 10);
+        users.push({
+          id: 'usr_demo',
+          full_name: 'Demo User',
+          email: 'demo',
+          password_hash: demoPasswordHash,
+          skill_data: {},
+          created_at: new Date().toISOString()
+        });
+        fs.writeFileSync(dbFile, JSON.stringify(users, null, 2), 'utf-8');
+        console.log('✅ Demo user seeded into local database.');
+      }
+    } catch (err) {
+      console.error('Error verifying database:', err);
+    }
+  }
+}
+
+function readUsers() {
+  initDb();
+  const { dbFile } = getDbPaths();
+  try {
+    const raw = fs.readFileSync(dbFile, 'utf-8');
+    return JSON.parse(raw);
+  } catch (err) {
+    console.error('Failed to read users database:', err);
+    return [];
+  }
+}
+
+function writeUsers(users) {
+  const { dbFile } = getDbPaths();
+  try {
+    fs.writeFileSync(dbFile, JSON.stringify(users, null, 2), 'utf-8');
+    return true;
+  } catch (err) {
+    console.error('Failed to write users database:', err);
+    return false;
+  }
+}
+
+initDb();
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-
-const supabaseUrl = 'https://qvruymusfoflxqkztvis.supabase.co';
-const supabaseKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable__MSBao88cf8uVZCrW2eIRA_QXOBhWtA';
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 // POST /api/auth/register
 app.post('/api/auth/register', async (req, res) => {
@@ -20,25 +117,34 @@ app.post('/api/auth/register', async (req, res) => {
   }
 
   try {
-    const { data: existing, error: existErr } = await supabase
-      .from('users')
-      .select('id')
-      .eq('email', email);
-      
-    if (existErr) throw existErr;
-    if (existing && existing.length > 0) {
+    const users = readUsers();
+    const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    if (existing) {
       return res.status(400).json({ error: 'User already exists.' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const { data: result, error: insertErr } = await supabase
-      .from('users')
-      .insert([{ full_name: fullName, email, password_hash: hashedPassword, skill_data: {} }])
-      .select('id, full_name, email, skill_data');
+    const newUser = {
+      id: `usr_${Date.now()}`,
+      full_name: fullName,
+      email: email,
+      password_hash: hashedPassword,
+      skill_data: {},
+      created_at: new Date().toISOString()
+    };
 
-    if (insertErr) throw insertErr;
+    users.push(newUser);
+    writeUsers(users);
 
-    res.json({ user: result[0] });
+    res.json({
+      user: {
+        id: newUser.id,
+        full_name: newUser.full_name,
+        email: newUser.email,
+        skill_data: newUser.skill_data
+      }
+    });
   } catch (error) {
     console.error('Registration Error:', error);
     res.status(500).json({ error: error.message || 'Database error during registration.' });
@@ -53,30 +159,27 @@ app.post('/api/auth/login', async (req, res) => {
   }
 
   try {
-    const { data: existing, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('email', identifier);
-      
-    if (error) throw error;
-    if (!existing || existing.length === 0) {
+    const users = readUsers();
+    const cleanId = identifier.trim().toLowerCase();
+    const user = users.find(u => u.email.toLowerCase() === cleanId);
+
+    if (!user) {
       return res.status(401).json({ error: 'Invalid credentials. User not found.' });
     }
 
-    const user = existing[0];
     const match = await bcrypt.compare(password, user.password_hash);
-    
+
     if (!match) {
       return res.status(401).json({ error: 'Invalid password.' });
     }
 
-    res.json({ 
-      user: { 
-        id: user.id, 
-        full_name: user.full_name, 
-        email: user.email, 
-        skill_data: user.skill_data 
-      } 
+    res.json({
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        skill_data: user.skill_data
+      }
     });
   } catch (error) {
     console.error('Login Error:', error);
@@ -92,18 +195,23 @@ app.post('/api/users/backup', async (req, res) => {
   }
 
   try {
-    const { data: result, error } = await supabase
-      .from('users')
-      .update({ skill_data })
-      .eq('email', email)
-      .select('id, skill_data');
+    const users = readUsers();
+    const userIndex = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
 
-    if (error) throw error;
-    if (!result || result.length === 0) {
+    if (userIndex === -1) {
       return res.status(404).json({ error: 'User not found.' });
     }
 
-    res.json({ success: true, user: result[0] });
+    users[userIndex].skill_data = skill_data;
+    writeUsers(users);
+
+    res.json({
+      success: true,
+      user: {
+        id: users[userIndex].id,
+        skill_data: users[userIndex].skill_data
+      }
+    });
   } catch (error) {
     console.error('Backup Sync Error:', error);
     res.status(500).json({ error: error.message || 'Database error during backup sync.' });
@@ -114,9 +222,5 @@ const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`🚀 Backend API running on http://localhost:${PORT}`);
 });
-
-setInterval(() => {
-  // Keep alive
-}, 10000);
 
 export default app;

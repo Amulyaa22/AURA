@@ -110,15 +110,26 @@ const AuthScreen = ({ onLogin }) => {
         const data = await res.json();
 
         if (!res.ok) {
+          // If demo login fails via API (e.g. invalid response), check offline demo fallback
+          if (username.trim().toLowerCase() === DEMO_USER && password === DEMO_PASS) {
+            const fallbackUser = { id: 'usr_demo', full_name: 'Demo User', email: 'demo', skill_data: {} };
+            setTimeout(() => onLogin(fallbackUser), 1500);
+            return;
+          }
           setIsAuthenticating(false);
           setError(data.error || 'Login failed');
           return;
         }
 
-        setTimeout(() => onLogin(data.user), 2000);
+        setTimeout(() => onLogin(data.user), 1500);
       } catch (err) {
-        setIsAuthenticating(false);
-        setError('Network error connecting to API');
+        if (username.trim().toLowerCase() === DEMO_USER && password === DEMO_PASS) {
+          const fallbackUser = { id: 'usr_demo', full_name: 'Demo User', email: 'demo', skill_data: {} };
+          setTimeout(() => onLogin(fallbackUser), 1500);
+        } else {
+          setIsAuthenticating(false);
+          setError('Unable to connect to server. Please check backend API.');
+        }
       }
     }
   };
